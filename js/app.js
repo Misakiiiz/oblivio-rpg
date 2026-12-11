@@ -56,6 +56,7 @@ window.App = (() => {
     if (m.includes('rate limit')) return 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.';
     if (m.includes('failed to fetch')) return 'Não foi possível conectar ao Supabase. Confira a internet e o arquivo js/config.js.';
     return erro?.message || 'Algo deu errado.';
+    console.error('ERRO REAL DO SUPABASE:', erro);
   };
 
   const iniciarLogin = () => {
