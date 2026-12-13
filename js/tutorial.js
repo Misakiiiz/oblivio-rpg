@@ -23,7 +23,7 @@ window.Tutorial = (() => {
           <li><b>Sobre a Persona</b> — envie um retrato, escreva a backstory e registre coisas importantes e relações.</li>
           <li><b>Dados</b> — faça testes de Conhecimento e de Combate ou rolagens livres. Todas as rolagens aparecem no <b>Histórico da Mesa</b>, em tempo real, para todo mundo.</li>
           <li>Na Ficha, cada Conhecimento tem um botão <b>Rolar</b>: ele já soma o +2 de especialização e o bônus.</li>
-          <li>A mestre consegue ver sua ficha inteira, inclusive segredos. Combine com ela o que pode mudar durante a partida.</li>
+          <li>A mestre vê e pode editar sua ficha inteira, inclusive segredos, em tempo real. Quando ela mudar algo, você recebe um aviso e o valor atualiza sozinho.</li>
         </ol>`
     },
     {
@@ -114,7 +114,7 @@ window.Tutorial = (() => {
       aberto: true,
       html: `
         <ol class="passos">
-          <li><b>Jogadores</b> — lista todas as Personas com retrato, papel e Estresse. Clique em uma para ver ficha e história completas. Tudo se atualiza em tempo real quando o jogador edita.</li>
+          <li><b>Jogadores</b> — lista todas as Personas com retrato, papel e Estresse. Clique em uma para abrir a ficha e a história completas e <b>editar ao vivo</b>: o que você mudar aparece na hora na tela do jogador, e o que ele mudar aparece para você.</li>
           <li><b>Sessões</b> — crie o roteiro de cada partida: missão, cenas, NPCs, locais, pistas, recompensas e notas pós-sessão. Salva sozinho.</li>
           <li><b>Ameaças</b> — crie inimigos com o assistente que calcula LME, Limiar, Regiões e limite de Habilidades. Cada ameaça tem um rastreador de PE para usar no combate.</li>
           <li><b>Dados</b> — ative <b>Rolagens secretas</b> para rolar escondido dos jogadores. O botão <b>Limpar</b> apaga o histórico da mesa.</li>

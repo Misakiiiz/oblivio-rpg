@@ -8,6 +8,7 @@ window.App = (() => {
     perfil: null,
     ficha: null,
     secaoAtual: null,
+    sync: null,
     limpezas: []
   };
 
@@ -128,6 +129,7 @@ window.App = (() => {
     if (error) throw error;
     if (data) {
       estado.ficha = { id: data.id, dados: U.mesclar(Ficha.padrao(), data.dados || {}) };
+      iniciarSync();
       return;
     }
     const dados = Ficha.padrao();
@@ -135,25 +137,21 @@ window.App = (() => {
     const { data: nova, error: e2 } = await estado.sb.from('fichas').insert({ dono: estado.usuario.id, dados }).select().single();
     if (e2) throw e2;
     estado.ficha = { id: nova.id, dados };
+    iniciarSync();
   };
 
   const statusSalvar = () => U.indicador($('#status-salvar'));
 
-  const salvarFicha = U.atraso(async () => {
-    if (!estado.ficha) return;
-    const marcar = statusSalvar();
-    marcar('salvando');
-    const { error } = await estado.sb.from('fichas').update({ dados: estado.ficha.dados }).eq('id', estado.ficha.id);
-    if (error) {
-      marcar('erro');
-      aviso('Não foi possível salvar: ' + traduzirErro(error), 'erro');
-    } else marcar('salvo');
-  }, 900);
-
-  const fichaMudou = () => {
-    statusSalvar()('pendente');
-    salvarFicha();
+  const iniciarSync = () => {
+    estado.sync = Sync.criar(estado.ficha, {
+      marcar: (e) => statusSalvar()(e),
+      aoReceber: () => aviso('A mestre atualizou a sua ficha.', 'info')
+    });
   };
+
+  const fichaMudou = () => estado.sync && estado.sync.mudou();
+
+  const salvarFicha = { agora: () => (estado.sync ? estado.sync.agora() : Promise.resolve()) };
 
   const montarMenu = () => {
     const itens = menus[estado.perfil.papel] || menus.jogador;
@@ -185,7 +183,10 @@ window.App = (() => {
       history.replaceState(null, '', `#/${id}`);
     }
     if (estado.secaoAtual === id) return;
-    if (salvarFicha && estado.ficha) salvarFicha.agora();
+    if (estado.sync) {
+      estado.sync.agora();
+      estado.sync.tela(null);
+    }
     limpar();
     estado.secaoAtual = id;
     const item = itens.find((m) => m.id === id);
@@ -199,8 +200,8 @@ window.App = (() => {
     document.body.classList.remove('menu-aberto');
     try {
       const secoes = {
-        ficha: () => Ficha.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }),
-        sobre: () => Sobre.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }),
+        ficha: () => estado.sync.tela(Ficha.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
+        sobre: () => estado.sync.tela(Sobre.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
         dados: () => Dados.render(conteudo),
         tutorial: () => Tutorial.render(conteudo, estado.perfil.papel),
         jogadores: () => Mestre.jogadores(conteudo),
@@ -234,6 +235,8 @@ window.App = (() => {
 
   const saiu = () => {
     limpar();
+    if (estado.sync) estado.sync.fechar();
+    estado.sync = null;
     estado.usuario = null;
     estado.perfil = null;
     estado.ficha = null;

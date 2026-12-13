@@ -47,25 +47,43 @@ window.Mestre = (() => {
 
   const abrirJogador = (j) => {
     const titulo = `${j.ficha.dados.nome || 'Persona'} — ${j.perfil.nome || j.perfil.usuario}`;
-    U.modal(
+    let sync = null;
+    const modal = U.modal(
       titulo,
-      `<div class="abas" role="tablist">
+      `<div class="aovivo">
+         <span class="aovivo-pulso" aria-hidden="true"></span>
+         <span>Edição ao vivo: o que você mudar aparece na tela do jogador, e o que ele mudar aparece aqui.</span>
+         <span class="status-salvar" data-status-modal></span>
+       </div>
+       <div class="abas" role="tablist">
          <button type="button" class="aba ativa" data-aba="ficha">Ficha</button>
          <button type="button" class="aba" data-aba="sobre">Sobre a Persona</button>
        </div>
-       <p class="dica">Atualizada em ${U.dataHora(j.ficha.atualizado)} · somente leitura</p>
        <div data-conteudo></div>`,
       (corpo) => {
         const alvo = $('[data-conteudo]', corpo);
+        sync = Sync.criar(j.ficha, {
+          marcar: U.indicador($('[data-status-modal]', corpo)),
+          aoReceber: () => {
+            const b = $('.aovivo', corpo);
+            b.classList.remove('piscar');
+            void b.offsetWidth;
+            b.classList.add('piscar');
+          }
+        });
         const mostrar = (aba) => {
           $$('.aba', corpo).forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
-          if (aba === 'ficha') Ficha.render(alvo, j.ficha.dados, { somenteLeitura: true });
-          else Sobre.render(alvo, j.ficha.dados, { somenteLeitura: true });
+          const vista = aba === 'ficha' ? Ficha : Sobre;
+          const r = vista.render(alvo, j.ficha.dados, { aoMudar: () => sync.mudou() });
+          sync.tela(r.aplicar);
         };
         $$('.aba', corpo).forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.aba)));
         mostrar('ficha');
       }
-    ).classList.add('modal-grande');
+    );
+    modal.classList.add('modal-grande');
+    modal.addEventListener('fechado', () => sync && sync.fechar());
+    return modal;
   };
 
   const jogadores = async (container) => {
@@ -89,7 +107,10 @@ window.Mestre = (() => {
         ? filtrados.map(cartaoJogador).join('')
         : `<div class="painel vazio-grande"><h3>Nenhum jogador ainda</h3><p>Peça para os jogadores criarem uma conta na tela de login. As fichas aparecem aqui automaticamente.</p></div>`;
       $$('[data-jogador]', grade).forEach((el) => {
-        const abrir = () => abrirJogador(lista.find((j) => j.perfil.id === el.dataset.jogador));
+        const abrir = () => {
+          const m = abrirJogador(lista.find((j) => j.perfil.id === el.dataset.jogador));
+          m.addEventListener('fechado', () => setTimeout(() => recarregar(), 400));
+        };
         el.addEventListener('click', abrir);
         el.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), abrir()));
       });
@@ -102,12 +123,18 @@ window.Mestre = (() => {
     });
     desenhar();
 
-    const canal = App.sb
-      .channel('fichas-' + Date.now())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'fichas' }, async () => {
+    let timer = null;
+    const recarregar = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        if (document.querySelector('.modal-fundo')) return;
         lista = await carregarJogadores();
         desenhar();
-      })
+      }, 600);
+    };
+    const canal = App.sb
+      .channel('fichas-' + Date.now())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'fichas' }, () => recarregar())
       .subscribe();
     App.aoSair(() => App.sb.removeChannel(canal));
   };

@@ -401,6 +401,17 @@ window.Ficha = (() => {
     }
 
     atualizar(raiz, d);
+
+    const aplicar = (caminhos) => {
+      caminhos.forEach((c) => {
+        const input = $(`[data-k="${c}"]`, raiz);
+        if (input) U.escreverValor(input, U.pegar(d, c));
+      });
+      papelAnterior = d.papel;
+      atualizar(raiz, d);
+    };
+
+    return { aplicar };
   };
 
   return { padrao, calcular, render };

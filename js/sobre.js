@@ -90,10 +90,10 @@ window.Sobre = (() => {
     if (opts.somenteLeitura) {
       $('[data-lista="importantes"]', raiz).innerHTML = listaLeitura(d.sobre.importantes, 'titulo', 'descricao');
       $('[data-lista="relacoes"]', raiz).innerHTML = listaLeitura(d.sobre.relacoes, 'nome', 'notas', 'vinculo');
-      return;
+      return { aplicar: () => {} };
     }
 
-    U.lista(
+    const listaImportantes = U.lista(
       $('[data-lista="importantes"]', raiz),
       d.sobre.importantes,
       {
@@ -107,7 +107,7 @@ window.Sobre = (() => {
       mudou
     );
 
-    U.lista(
+    const listaRelacoes = U.lista(
       $('[data-lista="relacoes"]', raiz),
       d.sobre.relacoes,
       {
@@ -144,6 +144,22 @@ window.Sobre = (() => {
       desenharRetrato();
       mudou();
     });
+
+    return {
+      aplicar: (caminhos) => {
+        caminhos.forEach((c) => {
+          const input = $(`[data-k="${c}"]`, raiz);
+          if (input) U.escreverValor(input, U.pegar(d, c));
+        });
+        if (caminhos.includes('sobre.imagem')) desenharRetrato();
+        if (caminhos.includes('sobre.importantes')) listaImportantes.redesenhar();
+        if (caminhos.includes('sobre.relacoes')) listaRelacoes.redesenhar();
+        if (caminhos.includes('nome')) {
+          const t = $('.nome-persona', raiz);
+          if (t) t.textContent = d.nome || 'Persona sem nome';
+        }
+      }
+    };
   };
 
   const listaLeitura = (itens, titulo, texto, sub) =>

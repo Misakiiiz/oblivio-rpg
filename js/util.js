@@ -226,5 +226,5 @@ window.U = (() => {
     };
   };
 
-  return { esc, $, $$, pegar, definir, mesclar, atraso, aviso, vincular, opcoes, lista, enviarImagem, modal, dataHora, indicador };
+  return { esc, $, $$, pegar, definir, mesclar, atraso, aviso, vincular, escreverValor, opcoes, lista, enviarImagem, modal, dataHora, indicador };
 })();
