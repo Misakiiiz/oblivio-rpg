@@ -15,7 +15,7 @@ window.Mestre = (() => {
     });
   };
 
-  const cartaoJogador = (j) => {
+  const cartaoJogador = (j, camps = []) => {
     const p = j.perfil;
     if (!j.ficha)
       return `<article class="cartao-jogador sem-ficha"><div class="cartao-retrato"><span>?</span></div><div class="cartao-info"><h3>${esc(p.nome || p.usuario)}</h3><p class="dica">Ainda não abriu a ficha.</p></div></article>`;
@@ -38,6 +38,7 @@ window.Mestre = (() => {
           </div>
           <div class="cartao-tags">
             <span class="tag">Coragem ${Number(d.coragemAtual) || 0}/${c.aspectos.coragem.total}</span>
+            ${camps.map((n) => `<span class="tag tag-campanha">❖ ${esc(n)}</span>`).join('')}
             ${fora ? `<span class="tag tag-perigo">Fora de Ação ×${fora}</span>` : ''}
             ${c.mazelasAtivas.map((m) => `<span class="tag tag-mazela">${esc(m.nome)}</span>`).join('')}
           </div>
@@ -90,21 +91,31 @@ window.Mestre = (() => {
     container.innerHTML = `
       <div class="barra-ferramentas">
         <input type="search" id="busca-jogador" placeholder="Buscar por Persona, jogador ou papel…" aria-label="Buscar">
+        <select id="filtro-campanha" aria-label="Filtrar por campanha" class="filtro"></select>
         <button type="button" class="botao botao-secundario" id="recarregar">↻ Atualizar</button>
       </div>
       <div class="grade-jogadores" id="grade-jogadores"><div class="carregando">Carregando jogadores…</div></div>`;
     let lista = await carregarJogadores();
+    const campRes = await App.sb.from('campanhas').select('id, dados').order('criado_em');
+    const camps = campRes.data || [];
     const grade = $('#grade-jogadores', container);
     const busca = $('#busca-jogador', container);
+    const filtro = $('#filtro-campanha', container);
+    filtro.innerHTML =
+      '<option value="">Todas as campanhas</option><option value="__sem">Sem campanha</option>' +
+      camps.map((c) => `<option value="${esc(c.id)}">${esc(c.dados?.nome || 'Campanha sem nome')}</option>`).join('');
+    const campanhasDe = (id) => camps.filter((c) => (c.dados?.jogadores || []).includes(id));
 
     const desenhar = () => {
       const termo = busca.value.trim().toLowerCase();
       const filtrados = lista.filter((j) => {
         const texto = [j.perfil.nome, j.perfil.usuario, j.ficha?.dados?.nome, R.papel(j.ficha?.dados?.papel)?.nome].join(' ').toLowerCase();
-        return !termo || texto.includes(termo);
+        const f = filtro.value;
+        const doCamp = !f || (f === '__sem' ? !campanhasDe(j.perfil.id).length : campanhasDe(j.perfil.id).some((c) => c.id === f));
+        return doCamp && (!termo || texto.includes(termo));
       });
       grade.innerHTML = filtrados.length
-        ? filtrados.map(cartaoJogador).join('')
+        ? filtrados.map((j) => cartaoJogador(j, campanhasDe(j.perfil.id).map((c) => c.dados?.nome || 'Campanha'))).join('')
         : `<div class="painel vazio-grande"><h3>Nenhum jogador ainda</h3><p>Peça para os jogadores criarem uma conta na tela de login. As fichas aparecem aqui automaticamente.</p></div>`;
       $$('[data-jogador]', grade).forEach((el) => {
         const abrir = () => {
@@ -116,6 +127,7 @@ window.Mestre = (() => {
       });
     };
     busca.addEventListener('input', desenhar);
+    filtro.addEventListener('change', desenhar);
     $('#recarregar', container).addEventListener('click', async () => {
       lista = await carregarJogadores();
       desenhar();
@@ -246,6 +258,7 @@ window.Mestre = (() => {
 
   const sessaoPadrao = () => ({
     titulo: '',
+    campanha: '',
     numero: 1,
     data: '',
     status: 'planejada',
@@ -270,7 +283,9 @@ window.Mestre = (() => {
   ];
 
   const sessoes = async (container) => {
-    const [ameacasRes, jogadoresLista] = await Promise.all([App.sb.from('ameacas').select('id, dados'), carregarJogadores()]);
+    const [ameacasRes, jogadoresLista, campRes] = await Promise.all([App.sb.from('ameacas').select('id, dados'), carregarJogadores(), App.sb.from('campanhas').select('id, dados').order('criado_em')]);
+    const campOps = (campRes.data || []).map((c) => ({ id: c.id, nome: c.dados?.nome || 'Campanha sem nome' }));
+    const nomeCamp = (id) => campOps.find((c) => c.id === id)?.nome || '';
     const ameacasOps = (ameacasRes.data || []).map((a) => ({ id: a.id, nome: `${a.dados?.nome || 'Ameaça sem nome'} (Nv ${a.dados?.nivel || 1})` }));
     const jogadoresOps = jogadoresLista.map((j) => ({ id: j.perfil.id, nome: `${j.ficha?.dados?.nome || 'Sem Persona'} — ${j.perfil.nome || j.perfil.usuario}` }));
 
@@ -293,12 +308,13 @@ window.Mestre = (() => {
       },
       itemLista: (d) => `
         <span class="registro-titulo">#${esc(d.numero)} ${esc(d.titulo || 'Sessão sem título')}</span>
-        <span class="registro-sub"><span class="status status-${esc(d.status)}">${esc(statusSessao.find((s) => s.id === d.status)?.nome || '')}</span>${d.data ? ' · ' + esc(new Date(d.data + 'T12:00').toLocaleDateString('pt-BR')) : ''}</span>`,
+        <span class="registro-sub"><span class="status status-${esc(d.status)}">${esc(statusSessao.find((s) => s.id === d.status)?.nome || '')}</span>${d.data ? ' · ' + esc(new Date(d.data + 'T12:00').toLocaleDateString('pt-BR')) : ''}${nomeCamp(d.campanha) ? ' · ❖ ' + esc(nomeCamp(d.campanha)) : ''}</span>`,
       editor: (alvo, d, mudou) => {
         alvo.innerHTML = `
           <section class="painel">
             <div class="grade-campos">
               <label class="campo largo destaque"><span>Título da sessão</span><input type="text" data-k="titulo" placeholder="Ex.: O Farol Sem Chama"></label>
+              <label class="campo"><span>Campanha (pasta)</span><select data-k="campanha">${opcoes(campOps, d.campanha, 'Sem campanha')}</select></label>
               <label class="campo"><span>Nº</span><input type="number" min="1" data-k="numero"></label>
               <label class="campo"><span>Data</span><input type="date" data-k="data"></label>
               <label class="campo"><span>Status</span><select data-k="status">${opcoes(statusSessao, d.status)}</select></label>
@@ -450,6 +466,214 @@ window.Mestre = (() => {
         );
       }
     });
+  };
+
+  const campanhaPadrao = () => ({ nome: '', descricao: '', jogadores: [] });
+
+  const campanhas = async (container) => {
+    const [lista, campRes, sessRes] = await Promise.all([
+      carregarJogadores(),
+      App.sb.from('campanhas').select('*').order('criado_em'),
+      App.sb.from('sessoes').select('id, dados')
+    ]);
+    if (campRes.error) throw campRes.error;
+    let pastas = campRes.data.map((c) => ({ ...c, dados: U.mesclar(campanhaPadrao(), c.dados || {}) }));
+    const sessoesTodas = sessRes.data || [];
+    const porId = (id) => lista.find((j) => j.perfil.id === id);
+    const marcar = U.indicador($('#status-salvar'));
+    const timers = {};
+
+    const salvar = (c, agora) => {
+      marcar('pendente');
+      clearTimeout(timers[c.id]);
+      const f = async () => {
+        marcar('salvando');
+        const { error } = await App.sb.from('campanhas').update({ dados: c.dados }).eq('id', c.id);
+        if (error) {
+          marcar('erro');
+          U.aviso(App.traduzirErro(error), 'erro');
+        } else marcar('salvo');
+      };
+      if (agora) return f();
+      timers[c.id] = setTimeout(f, 700);
+    };
+    App.aoSair(() => Object.values(timers).forEach(clearTimeout));
+
+    const chip = (j, origem) => {
+      const p = j.perfil;
+      const d = j.ficha?.dados;
+      const nPastas = pastas.filter((c) => c.dados.jogadores.includes(p.id)).length;
+      return `<div class="chip-jogador" draggable="true" data-jogador="${esc(p.id)}" data-origem="${esc(origem)}">
+        <span class="chip-avatar">${d?.sobre?.imagem ? `<img src="${esc(d.sobre.imagem)}" alt="">` : esc((d?.nome || p.nome || p.usuario || '?').charAt(0).toUpperCase())}</span>
+        <span class="chip-texto"><b>${esc(d?.nome || 'Persona sem nome')}</b><small>${esc(p.nome || p.usuario)}${origem === 'pool' && nPastas ? ` · em ${nPastas} pasta${nPastas > 1 ? 's' : ''}` : ''}</small></span>
+        <button type="button" class="botao-icone" data-pastas="${esc(p.id)}" title="Escolher pastas" aria-label="Escolher pastas">❖</button>
+        ${origem !== 'pool' ? `<button type="button" class="botao-icone perigo" data-tirar="${esc(p.id)}" data-pasta="${esc(origem)}" title="Tirar da pasta" aria-label="Tirar da pasta">✕</button>` : ''}
+      </div>`;
+    };
+
+    const pasta = (c) => {
+      const membros = c.dados.jogadores.map(porId).filter(Boolean);
+      const sess = sessoesTodas.filter((s) => s.dados?.campanha === c.id);
+      return `<article class="pasta" data-pasta="${esc(c.id)}">
+        <header class="pasta-topo">
+          <span class="pasta-icone" aria-hidden="true">❖</span>
+          <input type="text" class="pasta-nome" data-nome="${esc(c.id)}" value="${esc(c.dados.nome)}" placeholder="Nome da campanha" aria-label="Nome da campanha">
+          <span class="selo">${membros.length} jogador${membros.length === 1 ? '' : 'es'}</span>
+          <button type="button" class="botao-icone perigo" data-excluir="${esc(c.id)}" title="Excluir campanha" aria-label="Excluir campanha">🗑</button>
+        </header>
+        <textarea class="pasta-desc" data-desc="${esc(c.id)}" rows="2" placeholder="Descrição ou anotações da campanha" aria-label="Descrição">${esc(c.dados.descricao)}</textarea>
+        <div class="pasta-corpo" data-destino="${esc(c.id)}">
+          ${membros.length ? membros.map((j) => chip(j, c.id)).join('') : '<p class="vazio solte">Arraste jogadores até aqui</p>'}
+        </div>
+        ${sess.length ? `<p class="pasta-sessoes"><b>Sessões:</b> ${sess.map((s) => esc(`#${s.dados.numero} ${s.dados.titulo || 'sem título'}`)).join(' · ')}</p>` : ''}
+      </article>`;
+    };
+
+    const desenhar = () => {
+      container.innerHTML = `
+        <div class="campanhas-layout">
+          <aside class="painel pool" data-destino="pool">
+            <header class="painel-topo"><h3>Jogadores</h3><span class="selo">${lista.length}</span></header>
+            <p class="dica">Arraste um jogador para uma pasta. Arrastar de uma pasta para outra move; arrastar da lista copia. Solte aqui para tirar de uma pasta. No celular, use o botão ❖.</p>
+            <div class="pool-lista">${lista.length ? lista.map((j) => chip(j, 'pool')).join('') : '<p class="vazio">Nenhum jogador cadastrado.</p>'}</div>
+          </aside>
+          <section class="pastas">
+            <div class="barra-ferramentas"><button type="button" class="botao" data-nova>+ Nova campanha</button></div>
+            <div class="pastas-grade">${pastas.length ? pastas.map(pasta).join('') : '<div class="painel vazio-grande"><h3>Nenhuma campanha ainda</h3><p>Crie uma pasta para cada campanha e arraste os jogadores que participam dela.</p></div>'}</div>
+          </section>
+        </div>`;
+      ligar();
+    };
+
+    const adicionar = (c, id) => {
+      if (!c.dados.jogadores.includes(id)) c.dados.jogadores.push(id);
+    };
+    const remover = (c, id) => {
+      c.dados.jogadores = c.dados.jogadores.filter((x) => x !== id);
+    };
+
+    const ligar = () => {
+      $$('.chip-jogador', container).forEach((el) => {
+        el.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({ id: el.dataset.jogador, origem: el.dataset.origem }));
+          e.dataTransfer.effectAllowed = 'copyMove';
+          el.classList.add('arrastando');
+        });
+        el.addEventListener('dragend', () => {
+          el.classList.remove('arrastando');
+          $$('.sobre-destino', container).forEach((z) => z.classList.remove('sobre-destino'));
+        });
+      });
+
+      $$('[data-destino]', container).forEach((zona) => {
+        zona.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zona.classList.add('sobre-destino');
+        });
+        zona.addEventListener('dragleave', (e) => {
+          if (!zona.contains(e.relatedTarget)) zona.classList.remove('sobre-destino');
+        });
+        zona.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zona.classList.remove('sobre-destino');
+          let info;
+          try {
+            info = JSON.parse(e.dataTransfer.getData('text/plain'));
+          } catch (x) {
+            return;
+          }
+          const destino = zona.dataset.destino;
+          const origem = info.origem;
+          const mudadas = [];
+          const dest = pastas.find((c) => c.id === destino);
+          const orig = pastas.find((c) => c.id === origem);
+          if (dest) {
+            adicionar(dest, info.id);
+            mudadas.push(dest);
+            if (orig && orig !== dest) {
+              remover(orig, info.id);
+              mudadas.push(orig);
+            }
+          } else if (destino === 'pool' && orig) {
+            remover(orig, info.id);
+            mudadas.push(orig);
+          }
+          if (!mudadas.length) return;
+          mudadas.forEach((c) => salvar(c));
+          desenhar();
+        });
+      });
+
+      $$('[data-tirar]', container).forEach((b) =>
+        b.addEventListener('click', () => {
+          const c = pastas.find((x) => x.id === b.dataset.pasta);
+          remover(c, b.dataset.tirar);
+          salvar(c);
+          desenhar();
+        })
+      );
+
+      $$('[data-pastas]', container).forEach((b) =>
+        b.addEventListener('click', () => {
+          const j = porId(b.dataset.pastas);
+          if (!pastas.length) return U.aviso('Crie uma campanha primeiro.');
+          U.modal(
+            `Pastas de ${j.ficha?.dados?.nome || j.perfil.nome || j.perfil.usuario}`,
+            `<div class="chips">${pastas
+              .map((c) => `<label class="chip"><input type="checkbox" value="${esc(c.id)}" ${c.dados.jogadores.includes(j.perfil.id) ? 'checked' : ''}><span>${esc(c.dados.nome || 'Campanha sem nome')}</span></label>`)
+              .join('')}</div>`,
+            (corpo) =>
+              $$('input', corpo).forEach((chk) =>
+                chk.addEventListener('change', () => {
+                  const c = pastas.find((x) => x.id === chk.value);
+                  chk.checked ? adicionar(c, j.perfil.id) : remover(c, j.perfil.id);
+                  salvar(c);
+                })
+              )
+          ).addEventListener('fechado', desenhar);
+        })
+      );
+
+      $$('[data-nome]', container).forEach((i) =>
+        i.addEventListener('input', () => {
+          const c = pastas.find((x) => x.id === i.dataset.nome);
+          c.dados.nome = i.value;
+          salvar(c);
+        })
+      );
+      $$('[data-desc]', container).forEach((i) =>
+        i.addEventListener('input', () => {
+          const c = pastas.find((x) => x.id === i.dataset.desc);
+          c.dados.descricao = i.value;
+          salvar(c);
+        })
+      );
+
+      $$('[data-excluir]', container).forEach((b) =>
+        b.addEventListener('click', async () => {
+          const c = pastas.find((x) => x.id === b.dataset.excluir);
+          if (!confirm(`Excluir a campanha "${c.dados.nome || 'sem nome'}"? Os jogadores não são apagados, só saem da pasta.`)) return;
+          const { error } = await App.sb.from('campanhas').delete().eq('id', c.id);
+          if (error) return U.aviso(App.traduzirErro(error), 'erro');
+          pastas = pastas.filter((x) => x.id !== c.id);
+          desenhar();
+        })
+      );
+
+      $('[data-nova]', container)?.addEventListener('click', async () => {
+        const dados = campanhaPadrao();
+        dados.nome = `Campanha ${pastas.length + 1}`;
+        const { data, error } = await App.sb.from('campanhas').insert({ dados }).select().single();
+        if (error) return U.aviso(App.traduzirErro(error), 'erro');
+        pastas.push({ ...data, dados: U.mesclar(campanhaPadrao(), data.dados) });
+        desenhar();
+        const campo = $(`[data-nome="${data.id}"]`, container);
+        campo?.focus();
+        campo?.select();
+      });
+    };
+
+    desenhar();
   };
 
   const ameacaPadrao = () => ({
@@ -738,5 +962,5 @@ window.Mestre = (() => {
     });
   };
 
-  return { jogadores, sessoes, ameacas };
+  return { jogadores, campanhas, sessoes, ameacas };
 })();

@@ -37,6 +37,7 @@ window.Ficha = (() => {
       objetivos: '',
       medos: '',
       segredos: '',
+      armas: [],
       importantes: [],
       relacoes: []
     }

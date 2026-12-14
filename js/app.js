@@ -21,8 +21,10 @@ window.App = (() => {
     ],
     mestre: [
       { id: 'jogadores', nome: 'Jogadores', icone: '♜', titulo: 'Jogadores e Personas' },
+      { id: 'campanhas', nome: 'Campanhas', icone: '❖', titulo: 'Campanhas' },
       { id: 'sessoes', nome: 'Sessões', icone: '❦', titulo: 'Sessões' },
       { id: 'ameacas', nome: 'Ameaças', icone: '☠', titulo: 'Ameaças' },
+      { id: 'usuarios', nome: 'Usuários', icone: '♚', titulo: 'Usuários e Senhas' },
       { id: 'dados', nome: 'Dados', icone: '⚄', titulo: 'Rolagem de Dados' },
       { id: 'tutorial', nome: 'Tutorial', icone: '❧', titulo: 'Tutorial de Quem Narra' }
     ]
@@ -205,6 +207,8 @@ window.App = (() => {
         dados: () => Dados.render(conteudo),
         tutorial: () => Tutorial.render(conteudo, estado.perfil.papel),
         jogadores: () => Mestre.jogadores(conteudo),
+        campanhas: () => Mestre.campanhas(conteudo),
+        usuarios: () => Usuarios.render(conteudo),
         sessoes: () => Mestre.sessoes(conteudo),
         ameacas: () => Mestre.ameacas(conteudo)
       };
@@ -296,6 +300,7 @@ window.App = (() => {
       return estado.ficha;
     },
     ehMestre: () => estado.perfil?.papel === 'mestre',
+    emailDe,
     aoSair,
     traduzirErro,
     salvarFicha: () => salvarFicha.agora()

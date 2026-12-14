@@ -115,9 +115,12 @@ window.Tutorial = (() => {
       html: `
         <ol class="passos">
           <li><b>Jogadores</b> — lista todas as Personas com retrato, papel e Estresse. Clique em uma para abrir a ficha e a história completas e <b>editar ao vivo</b>: o que você mudar aparece na hora na tela do jogador, e o que ele mudar aparece para você.</li>
+          <li><b>Campanhas</b> — crie uma pasta por campanha e arraste os jogadores para dentro dela. Também dá para ligar cada sessão a uma campanha.</li>
+          <li><b>Usuários</b> — veja todas as contas, crie novas, edite nome, usuário, papel e senha, ou exclua. Mostra as senhas que você definiu.</li>
+          <li><b>Sobre a Persona</b> dos jogadores tem uma área de <b>Armas</b> (foto, descrição e dano) que você também pode ver e editar.</li>
           <li><b>Sessões</b> — crie o roteiro de cada partida: missão, cenas, NPCs, locais, pistas, recompensas e notas pós-sessão. Salva sozinho.</li>
           <li><b>Ameaças</b> — crie inimigos com o assistente que calcula LME, Limiar, Regiões e limite de Habilidades. Cada ameaça tem um rastreador de PE para usar no combate.</li>
-          <li><b>Dados</b> — ative <b>Rolagens secretas</b> para rolar escondido dos jogadores. O botão <b>Limpar</b> apaga o histórico da mesa.</li>
+          <li><b>Dados</b> — seus dados ficam <b>escondidos dos jogadores</b> por padrão. Marque <b>Aparecer na mesa</b> quando quiser que todos vejam a rolagem. O botão <b>Limpar</b> apaga o histórico da mesa.</li>
           <li>Para adicionar outra mestre, ela cria a conta informando o <b>código da mestre</b> configurado no Supabase.</li>
         </ol>`
     },

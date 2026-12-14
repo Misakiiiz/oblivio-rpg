@@ -39,6 +39,12 @@ window.Sobre = (() => {
       </section>
 
       <section class="painel">
+        <header class="painel-topo"><h3>Armas</h3></header>
+        <p class="dica">Registre as armas da Persona: foto, como ela é por fora e o que faz (dano e efeitos). A mestre também vê e pode editar.</p>
+        <div data-lista="armas"></div>
+      </section>
+
+      <section class="painel">
         <header class="painel-topo"><h3>Backstory</h3></header>
         <p class="dica">Conte a história da sua Persona até aqui. A mestre pode ler tudo isto para tecer a trama.</p>
         <textarea class="texto-longo" data-k="sobre.backstory" rows="14" placeholder="Era uma vez, antes da Luz se apagar…"></textarea>
@@ -84,14 +90,35 @@ window.Sobre = (() => {
       mudou();
     });
 
+    if (!Array.isArray(d.sobre.armas)) d.sobre.armas = [];
     if (!Array.isArray(d.sobre.importantes)) d.sobre.importantes = [];
     if (!Array.isArray(d.sobre.relacoes)) d.sobre.relacoes = [];
 
     if (opts.somenteLeitura) {
+      $('[data-lista="armas"]', raiz).innerHTML = listaLeitura(d.sobre.armas, 'nome', 'descricao', 'dano');
       $('[data-lista="importantes"]', raiz).innerHTML = listaLeitura(d.sobre.importantes, 'titulo', 'descricao');
       $('[data-lista="relacoes"]', raiz).innerHTML = listaLeitura(d.sobre.relacoes, 'nome', 'notas', 'vinculo');
       return { aplicar: () => {} };
     }
+
+    const listaArmas = U.lista(
+      $('[data-lista="armas"]', raiz),
+      d.sobre.armas,
+      {
+        pasta: 'arma',
+        rotulo: 'Arma',
+        adicionar: 'Adicionar arma',
+        vazio: 'Nenhuma arma registrada.',
+        campos: [
+          { k: 'nome', label: 'Nome da arma', dica: 'Ex.: Foice do Farol' },
+          { k: 'imagem', label: 'Foto da arma', tipo: 'imagem' },
+          { k: 'descricao', label: 'Descrição física', tipo: 'textarea', largo: true, linhas: 3, dica: 'Tamanho, material, marcas, como ela é de perto…' },
+          { k: 'dano', label: 'Dano', dica: 'Ex.: 2d6 ou Dor + 3' },
+          { k: 'efeito', label: 'O que ela faz', tipo: 'textarea', largo: true, linhas: 2, dica: 'Alcance, efeitos especiais, custo em PA…' }
+        ]
+      },
+      mudou
+    );
 
     const listaImportantes = U.lista(
       $('[data-lista="importantes"]', raiz),
@@ -152,6 +179,7 @@ window.Sobre = (() => {
           if (input) U.escreverValor(input, U.pegar(d, c));
         });
         if (caminhos.includes('sobre.imagem')) desenharRetrato();
+        if (caminhos.includes('sobre.armas')) listaArmas.redesenhar();
         if (caminhos.includes('sobre.importantes')) listaImportantes.redesenhar();
         if (caminhos.includes('sobre.relacoes')) listaRelacoes.redesenhar();
         if (caminhos.includes('nome')) {

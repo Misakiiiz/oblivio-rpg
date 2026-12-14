@@ -22,6 +22,16 @@ Site de fichas, dados, sessões e ameaças para **Oblívio RPG (Playtest 1.4)**,
 
 > Pode rodar o script de novo sem problema; ele não apaga nada.
 
+## 2.1 Edição ao vivo da mestre (se você já tinha rodado o schema antes)
+
+Abra o **SQL Editor**, cole o conteúdo de `supabase/atualizacao-edicao-ao-vivo.sql` e clique em **Run**. Sem isso o site ainda funciona, mas se a mestre e o jogador editarem a mesma ficha ao mesmo tempo, quem salvar por último pode sobrescrever o outro. Com o script, cada campo é mesclado separadamente.
+
+Confira também em **Database → Replication / Publications → supabase_realtime** se a tabela `fichas` está ligada (o schema já faz isso).
+
+## 2.2 Campanhas, usuários e senhas (atualização v3)
+
+Rode também `supabase/atualizacao-v3.sql` no SQL Editor (cria as tabelas `campanhas` e `credenciais`). Quem instalou do zero com o `schema.sql` novo já tem tudo.
+
 ## 3. Desligar a confirmação por e-mail
 
 Como o login é por **nome de usuário** (o site cria um e-mail interno), a confirmação precisa estar desligada:
@@ -73,6 +83,20 @@ update public.configuracao set valor = 'novo-codigo' where chave = 'codigo_mestr
 
 ---
 
+## 7. Publicar a função de usuários (necessário para criar, editar e excluir contas)
+
+Criar, trocar a senha e excluir contas exige permissão de administrador do Supabase, que nunca pode ficar no site. Por isso essa parte roda numa **Edge Function**:
+
+1. No painel do Supabase, abra **Edge Functions → Deploy a new function → Via Editor**.
+2. Dê o nome exato **`admin-usuarios`**.
+3. Apague o texto de exemplo e cole todo o conteúdo de `supabase/functions/admin-usuarios/index.ts`.
+4. Clique em **Deploy**.
+5. Abra a função, vá em **Details/Settings** e **desligue "Verify JWT"** (a própria função confere se quem chama é a mestre).
+
+Pronto: a seção **Usuários** da mestre passa a funcionar. Se ela avisar que a função não foi publicada, repita os passos acima. Com a CLI: `supabase functions deploy admin-usuarios --no-verify-jwt`.
+
+**Sobre as senhas:** o Supabase guarda as senhas embaralhadas e ninguém consegue lê-las. A tela Usuários mostra só as senhas **definidas pela mestre** (ao criar um usuário ou redefinir a senha), guardadas na tabela `credenciais`, que só a mestre consegue ler. Quem criou a própria conta aparece como "definida pelo próprio usuário"; para dar acesso de novo, use **Editar → nova senha**.
+
 ## Como funciona
 
 | Recurso | Onde fica |
@@ -83,9 +107,12 @@ update public.configuracao set valor = 'novo-codigo' where chave = 'codigo_mestr
 | Sessões | tabela `sessoes` (só a mestre vê) |
 | Ameaças | tabela `ameacas` (só a mestre vê) |
 | Histórico de dados | tabela `rolagens` (tempo real; secretas só a mestre vê) |
-| Retratos | Storage, bucket público `imagens` |
+| Campanhas (pastas) | tabela `campanhas` (só a mestre vê) |
+| Senhas definidas pela mestre | tabela `credenciais` (só a mestre lê) |
+| Criar/editar/excluir contas | Edge Function `admin-usuarios` |
+| Retratos e fotos de armas | Storage, bucket público `imagens` |
 
-**Quem vê o quê:** cada jogador só lê e edita a própria ficha. A mestre lê todas as fichas, além das sessões e ameaças. O histórico de dados é compartilhado com a mesa toda.
+**Quem vê o quê:** cada jogador só lê e edita a própria ficha. A mestre lê e edita todas as fichas, além de sessões, ameaças, campanhas e usuários. O histórico de dados é compartilhado com a mesa, mas as rolagens da mestre ficam ocultas a menos que ela marque **Aparecer na mesa**.
 
 ## Estrutura
 
@@ -99,9 +126,12 @@ js/ficha.js         ficha da Persona
 js/sobre.js         Sobre a Persona
 js/dados.js         rolagens e histórico
 js/tutorial.js      tutorial de jogador e de mestre
-js/mestre.js        jogadores, sessões e ameaças
+js/mestre.js        jogadores, campanhas, sessões e ameaças
+js/usuarios.js      gerenciar usuários e senhas
+js/sync.js          edição ao vivo entre mestre e jogador
 js/app.js           login, menu e navegação
 supabase/schema.sql banco de dados e regras de segurança
+supabase/functions/admin-usuarios/index.ts   função de administração de contas
 ```
 
 ## Problemas comuns

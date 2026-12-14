@@ -114,6 +114,36 @@ window.U = (() => {
             aoMudar();
           });
         });
+        $$('[data-imagem]', bloco).forEach((area) => {
+          const k = area.dataset.imagem;
+          const prev = $('.miniatura', area);
+          const rem = $('[data-sem-imagem]', area);
+          const arq = $('[data-arquivo]', area);
+          const pintar = () => {
+            prev.innerHTML = item[k] ? `<img src="${esc(item[k])}" alt="">` : '<span>Sem foto</span>';
+            rem.hidden = !item[k];
+          };
+          pintar();
+          arq.addEventListener('change', async () => {
+            const f = arq.files[0];
+            if (!f) return;
+            try {
+              aviso('Enviando imagem…');
+              item[k] = await enviarImagem(f, config.pasta || 'item');
+              pintar();
+              aoMudar();
+              aviso('Imagem salva!', 'sucesso');
+            } catch (e) {
+              aviso(App.traduzirErro(e), 'erro');
+            }
+            arq.value = '';
+          });
+          rem.addEventListener('click', () => {
+            item[k] = '';
+            pintar();
+            aoMudar();
+          });
+        });
         $$('[data-chip]', bloco).forEach((chk) => {
           chk.addEventListener('change', () => {
             const k = chk.dataset.chip;
@@ -165,6 +195,8 @@ window.U = (() => {
     if (c.tipo === 'textarea') return `<label class="${largura}"><span>${esc(c.label)}</span><textarea data-c="${c.k}" rows="${c.linhas || 3}" placeholder="${esc(c.dica || '')}"></textarea></label>`;
     if (c.tipo === 'select') return `<label class="${largura}"><span>${esc(c.label)}</span><select data-c="${c.k}">${opcoes(c.opcoes, item[c.k])}</select></label>`;
     if (c.tipo === 'number') return `<label class="${largura}"><span>${esc(c.label)}</span><input type="number" data-c="${c.k}" min="${c.min ?? ''}" max="${c.max ?? ''}"></label>`;
+    if (c.tipo === 'imagem')
+      return `<div class="${largura} campo-imagem" data-imagem="${c.k}"><span>${esc(c.label)}</span><div class="miniatura"></div><div class="retrato-acoes"><label class="botao botao-secundario pequeno">Enviar foto<input type="file" accept="image/*" data-arquivo="${c.k}" hidden></label><button type="button" class="botao botao-fantasma pequeno" data-sem-imagem="${c.k}">Remover</button></div></div>`;
     if (c.tipo === 'chips') {
       const ops = typeof c.opcoes === 'function' ? c.opcoes() : c.opcoes;
       const sel = new Set(item[c.k] || []);

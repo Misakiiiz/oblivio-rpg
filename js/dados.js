@@ -16,7 +16,7 @@ window.Dados = (() => {
     return persona ? `${persona} (${p.nome || p.usuario})` : p.nome || p.usuario;
   };
 
-  let secreta = false;
+  let aparecer = false;
   let aoRegistrar = null;
 
   const registrar = async (titulo, resultado, total, detalhe) => {
@@ -27,7 +27,7 @@ window.Dados = (() => {
       resultado,
       total,
       detalhe,
-      secreta: App.ehMestre() && secreta
+      secreta: App.ehMestre() && !aparecer
     }).select().single();
     if (error) U.aviso('A rolagem não foi salva no histórico: ' + App.traduzirErro(error), 'erro');
     else if (aoRegistrar) aoRegistrar(data);
@@ -164,7 +164,7 @@ window.Dados = (() => {
     return `<li class="hist-item ${x.secreta ? 'secreta' : ''} ${minha ? 'minha' : ''} ${classeResultado(x.detalhe?.classe)}">
       <div class="hist-topo"><b>${esc(x.autor_nome || 'Alguém')}</b><time>${U.dataHora(x.criado_em)}</time></div>
       <div class="hist-corpo"><span>${esc(x.titulo || '')}</span><span class="hist-res">${x.total != null ? `<b>${x.total}</b>` : ''} ${esc(x.resultado || '')}</span></div>
-      ${x.secreta ? '<span class="hist-secreta">secreta</span>' : ''}
+      ${x.secreta ? '<span class="hist-secreta">oculta da mesa</span>' : ''}
     </li>`;
   };
 
@@ -182,7 +182,7 @@ window.Dados = (() => {
         <div class="dados-ferramentas">
           ${
             mestre
-              ? `<label class="interruptor"><input type="checkbox" id="rolagem-secreta" ${secreta ? 'checked' : ''}><span>Rolagens secretas (só você vê no histórico)</span></label>`
+              ? `<label class="interruptor"><input type="checkbox" id="rolagem-aparecer" ${aparecer ? 'checked' : ''}><span><b>Aparecer na mesa</b> — desligado: seus dados ficam escondidos dos jogadores; ligado: todos veem suas rolagens.</span></label>`
               : ''
           }
           <section class="painel">
@@ -251,7 +251,7 @@ window.Dados = (() => {
     $('#tc-conh', container).addEventListener('change', atualizarEsp);
     atualizarEsp();
 
-    $('#rolagem-secreta', container)?.addEventListener('change', (e) => (secreta = e.target.checked));
+    $('#rolagem-aparecer', container)?.addEventListener('change', (e) => (aparecer = e.target.checked));
 
     let ultimoTeste = null;
     const desenharTeste = () => {
