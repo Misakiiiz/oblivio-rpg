@@ -21,6 +21,7 @@ window.Tutorial = (() => {
         <ol class="passos">
           <li><b>Ficha</b> — preencha sua Persona. Tudo é salvo sozinho alguns instantes depois de você digitar (veja o aviso "Tudo salvo" no topo).</li>
           <li><b>Sobre a Persona</b> — envie um retrato, escreva a backstory e registre coisas importantes e relações.</li>
+          <li><b>Mesa</b> — o tabuleiro da sessão. Adicione seu personagem com uma imagem, arraste-o pelo mapa, meça distâncias com a <b>Régua</b>, declare a <b>ação</b> do seu turno (ela aparece sobre o seu token para todos) e role dados que giram na tela.</li>
           <li><b>Dados</b> — faça testes de Conhecimento e de Combate ou rolagens livres. Todas as rolagens aparecem no <b>Histórico da Mesa</b>, em tempo real, para todo mundo.</li>
           <li>Na Ficha, cada Conhecimento tem um botão <b>Rolar</b>: ele já soma o +2 de especialização e o bônus.</li>
           <li>A mestre vê e pode editar sua ficha inteira, inclusive segredos, em tempo real. Quando ela mudar algo, você recebe um aviso e o valor atualiza sozinho.</li>
@@ -115,6 +116,7 @@ window.Tutorial = (() => {
       html: `
         <ol class="passos">
           <li><b>Jogadores</b> — lista todas as Personas com retrato, papel e Estresse. Clique em uma para abrir a ficha e a história completas e <b>editar ao vivo</b>: o que você mudar aparece na hora na tela do jogador, e o que ele mudar aparece para você.</li>
+          <li><b>Mesa</b> — monte cenas com imagem de fundo e grade, adicione tokens (jogadores, ameaças, NPCs, ocultos ou visíveis), escolha qual cena os jogadores veem em <b>Cenário → Mostrar aos jogadores</b>, e role dados animados.</li>
           <li><b>Campanhas</b> — crie uma pasta por campanha e arraste os jogadores para dentro dela. Também dá para ligar cada sessão a uma campanha.</li>
           <li><b>Usuários</b> — veja todas as contas, crie novas, edite nome, usuário, papel e senha, ou exclua. Mostra as senhas que você definiu.</li>
           <li><b>Sobre a Persona</b> dos jogadores tem uma área de <b>Armas</b> (foto, descrição e dano) que você também pode ver e editar.</li>

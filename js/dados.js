@@ -29,8 +29,12 @@ window.Dados = (() => {
       detalhe,
       secreta: App.ehMestre() && !aparecer
     }).select().single();
-    if (error) U.aviso('A rolagem não foi salva no histórico: ' + App.traduzirErro(error), 'erro');
-    else if (aoRegistrar) aoRegistrar(data);
+    if (error) {
+      U.aviso('A rolagem não foi salva no histórico: ' + App.traduzirErro(error), 'erro');
+      return null;
+    }
+    if (aoRegistrar) aoRegistrar(data);
+    return data;
   };
 
   const classeResultado = (id) => ({ 'falha-extrema': 'r-fe', 'falha-regular': 'r-fr', 'sucesso-regular': 'r-sr', 'sucesso-extremo': 'r-se' }[id] || '');
@@ -314,7 +318,7 @@ window.Dados = (() => {
       try {
         const r = rolarExpressao(expr.value);
         mostrar(cartaoLivre(r));
-        registrar(r.expressao, r.partes.map((p) => (p.valores.length ? `[${p.valores.join(', ')}]` : p.texto)).join(' '), r.total, { tipo: 'livre' });
+        registrar(r.expressao, r.partes.map((p) => (p.valores.length ? `[${p.valores.join(', ')}]` : p.texto)).join(' '), r.total, { tipo: 'livre', partes: r.partes });
       } catch (e) {
         U.aviso(e.message, 'erro');
       }
@@ -354,5 +358,5 @@ window.Dados = (() => {
     });
   };
 
-  return { render, testeConhecimento, rolarExpressao, d };
+  return { render, testeConhecimento, rolarExpressao, d, registrar, nomeAutor, aparecer: () => aparecer, definirAparecer: (v) => (aparecer = !!v) };
 })();

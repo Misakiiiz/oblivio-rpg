@@ -209,10 +209,10 @@ window.U = (() => {
     return `<label class="${largura}"><span>${esc(c.label)}</span><input type="text" data-c="${c.k}" placeholder="${esc(c.dica || '')}"></label>`;
   };
 
-  const enviarImagem = async (arquivo, pasta) => {
+  const enviarImagem = async (arquivo, pasta, limiteMb = 5) => {
     if (!arquivo) return null;
     if (!arquivo.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem.');
-    if (arquivo.size > 5 * 1024 * 1024) throw new Error('A imagem deve ter no máximo 5 MB.');
+    if (arquivo.size > limiteMb * 1024 * 1024) throw new Error(`A imagem deve ter no máximo ${limiteMb} MB.`);
     const extensao = (arquivo.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
     const caminho = `${App.usuario.id}/${pasta}-${Date.now()}.${extensao}`;
     const { error } = await App.sb.storage.from('imagens').upload(caminho, arquivo, { upsert: true, contentType: arquivo.type });

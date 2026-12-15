@@ -32,6 +32,16 @@ Confira também em **Database → Replication / Publications → supabase_realti
 
 Rode também `supabase/atualizacao-v3.sql` no SQL Editor (cria as tabelas `campanhas` e `credenciais`). Quem instalou do zero com o `schema.sql` novo já tem tudo.
 
+## 2.3 Mesa de jogo (atualização v4)
+
+Rode também `supabase/atualizacao-v4.sql` no SQL Editor (cria `mesas`, `mesa_tokens` e `mesa_acoes` e liga o tempo real). Quem instalou do zero com o `schema.sql` novo já tem tudo.
+
+Na aba **Mesa**:
+- **Mestra:** em *Cenário* envia a imagem de fundo (até 20 MB), ajusta o tamanho da casa, o alinhamento da grade e quanto vale cada casa (metros). Em *Tokens* cria jogadores, ameaças, NPCs e tokens ocultos. Cada cena é uma "mesa"; **Mostrar aos jogadores** escolhe qual cena eles veem.
+- **Jogadores:** adicionam o próprio token (com imagem), movem só o próprio personagem, usam a régua e o ping, e declaram a ação do turno, que aparece sobre o token para todos.
+- **Dados:** os dados rolam animados na tela de todos. Rolagens da mestra só aparecem para os outros se ela marcar **Aparecer na mesa**.
+- Atalhos: V mover, R régua, P ping, Esc cancela. Alt+clique faz ping. Roda do mouse ou pinça dá zoom.
+
 ## 3. Desligar a confirmação por e-mail
 
 Como o login é por **nome de usuário** (o site cria um e-mail interno), a confirmação precisa estar desligada:
@@ -128,6 +138,7 @@ js/dados.js         rolagens e histórico
 js/tutorial.js      tutorial de jogador e de mestre
 js/mestre.js        jogadores, campanhas, sessões e ameaças
 js/usuarios.js      gerenciar usuários e senhas
+js/mesa.js          mesa de jogo (mapa, tokens, régua, ações, dados 3D)
 js/sync.js          edição ao vivo entre mestre e jogador
 js/app.js           login, menu e navegação
 supabase/schema.sql banco de dados e regras de segurança

@@ -16,11 +16,13 @@ window.App = (() => {
     jogador: [
       { id: 'ficha', nome: 'Ficha', icone: '❦', titulo: 'Ficha da Persona' },
       { id: 'sobre', nome: 'Sobre a Persona', icone: '✒', titulo: 'Sobre a Persona' },
+      { id: 'mesa', nome: 'Mesa', icone: '♞', titulo: 'Mesa de Jogo' },
       { id: 'dados', nome: 'Dados', icone: '⚄', titulo: 'Rolagem de Dados' },
       { id: 'tutorial', nome: 'Tutorial', icone: '❧', titulo: 'Tutorial' }
     ],
     mestre: [
       { id: 'jogadores', nome: 'Jogadores', icone: '♜', titulo: 'Jogadores e Personas' },
+      { id: 'mesa', nome: 'Mesa', icone: '♞', titulo: 'Mesa de Jogo' },
       { id: 'campanhas', nome: 'Campanhas', icone: '❖', titulo: 'Campanhas' },
       { id: 'sessoes', nome: 'Sessões', icone: '❦', titulo: 'Sessões' },
       { id: 'ameacas', nome: 'Ameaças', icone: '☠', titulo: 'Ameaças' },
@@ -196,6 +198,8 @@ window.App = (() => {
     $('#titulo-secao').textContent = item.titulo;
     $('#status-salvar').textContent = '';
     const conteudo = $('#conteudo');
+    conteudo.classList.toggle('conteudo-mesa', id === 'mesa');
+    conteudo.style.height = '';
     conteudo.innerHTML = '<div class="carregando">Abrindo…</div>';
     conteudo.scrollTop = 0;
     window.scrollTo(0, 0);
@@ -204,6 +208,7 @@ window.App = (() => {
       const secoes = {
         ficha: () => estado.sync.tela(Ficha.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
         sobre: () => estado.sync.tela(Sobre.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
+        mesa: () => Mesa.render(conteudo),
         dados: () => Dados.render(conteudo),
         tutorial: () => Tutorial.render(conteudo, estado.perfil.papel),
         jogadores: () => Mestre.jogadores(conteudo),
