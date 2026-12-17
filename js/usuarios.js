@@ -31,6 +31,7 @@ window.Usuarios = (() => {
       `<form class="form-login" data-form autocomplete="off">
         <label class="campo"><span>Nome na mesa</span><input type="text" data-f="nome" value="${esc(u?.perfil.nome || '')}"></label>
         <label class="campo"><span>Usuário (para entrar)</span><input type="text" data-f="usuario" required minlength="3" autocapitalize="none" spellcheck="false" value="${esc(u?.perfil.usuario || '')}"></label>
+        ${novo ? '' : `<div class="campo senha-atual"><span>Senha atual</span><div class="expressao-linha"><output data-atual class="senha-saida">${u.senha == null ? 'ainda não registrada' : '••••••••'}</output>${u.senha == null ? '' : '<button type="button" class="botao botao-secundario pequeno" data-ver-atual>Ver senha atual</button>'}</div></div>`}
         <label class="campo"><span>${novo ? 'Senha' : 'Nova senha (deixe vazio para não mudar)'}</span>
           <div class="expressao-linha"><input type="text" data-f="senha" ${novo ? 'required' : ''} minlength="6" autocomplete="off" spellcheck="false" placeholder="mínimo 6 caracteres"><button type="button" class="botao botao-secundario pequeno" data-gerar>Gerar</button></div>
         </label>
@@ -40,6 +41,12 @@ window.Usuarios = (() => {
       </form>`,
       (corpo, fechar) => {
         $('[data-f=papel]', corpo).value = u?.perfil.papel || 'jogador';
+        let aberta = false;
+        $('[data-ver-atual]', corpo)?.addEventListener('click', (e) => {
+          aberta = !aberta;
+          $('[data-atual]', corpo).textContent = aberta ? u.senha : '••••••••';
+          e.currentTarget.textContent = aberta ? 'Ocultar senha' : 'Ver senha atual';
+        });
         $('[data-gerar]', corpo).addEventListener('click', () => ($('[data-f=senha]', corpo).value = gerarSenha()));
         $('[data-cancelar]', corpo).addEventListener('click', fechar);
         $('[data-form]', corpo).addEventListener('submit', async (e) => {
@@ -78,7 +85,7 @@ window.Usuarios = (() => {
 
     const desenhar = () => {
       container.innerHTML = `
-        <div class="aviso-seguranca"><b>Sobre as senhas:</b> o Supabase guarda as senhas criptografadas e ninguém consegue lê-las. Aqui aparecem só as senhas que <b>você</b> definiu (ao criar ou redefinir). Para quem criou a própria conta, use <b>Editar → nova senha</b>.</div>
+        <div class="aviso-seguranca"><b>Sobre as senhas:</b> o site guarda uma cópia da senha de cada pessoa quando ela cria a conta ou entra, e só você consegue ver. Quem ainda não entrou depois desta atualização aparece como "ainda não registrada": use <b>Editar → nova senha</b> ou espere o próximo login.</div>
         <div class="barra-ferramentas">
           <input type="search" id="busca-usuario" placeholder="Buscar usuário…" aria-label="Buscar">
           <button type="button" class="botao" id="novo-usuario">+ Novo usuário</button>
@@ -101,8 +108,8 @@ window.Usuarios = (() => {
                 const eu = p.id === App.usuario.id;
                 const senha =
                   x.senha == null
-                    ? '<span class="senha-oculta">definida pelo próprio usuário</span>'
-                    : `<span class="senha-celula"><span data-valor>${visiveis.has(p.id) ? esc(x.senha) : '••••••••'}</span><button type="button" class="botao-icone" data-ver="${esc(p.id)}" title="Mostrar ou ocultar" aria-label="Mostrar ou ocultar senha">${visiveis.has(p.id) ? '◌' : '◉'}</button><button type="button" class="botao-icone" data-copiar="${esc(p.id)}" title="Copiar" aria-label="Copiar senha">⧉</button></span>`;
+                    ? '<span class="senha-oculta">ainda não registrada</span>'
+                    : `<span class="senha-celula"><span data-valor>${visiveis.has(p.id) ? esc(x.senha) : '••••••••'}</span><button type="button" class="botao botao-secundario pequeno" data-ver="${esc(p.id)}">${visiveis.has(p.id) ? 'Ocultar senha' : 'Ver senha atual'}</button><button type="button" class="botao-icone" data-copiar="${esc(p.id)}" title="Copiar senha" aria-label="Copiar senha">⧉</button></span>`;
                 return `<tr>
                   <td data-rotulo="Nome">${esc(p.nome || '—')}${eu ? ' <small>(você)</small>' : ''}</td>
                   <td data-rotulo="Usuário">${esc(p.usuario)}</td>

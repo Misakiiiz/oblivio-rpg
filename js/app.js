@@ -81,9 +81,11 @@ window.App = (() => {
       const botao = e.submitter || $('#form-entrar button[type=submit]');
       botao.disabled = true;
       $('#login-erro').textContent = '';
-      const { error } = await estado.sb.auth.signInWithPassword({ email: emailDe($('#entrar-usuario').value), password: $('#entrar-senha').value });
+      const senhaDigitada = $('#entrar-senha').value;
+      const { error } = await estado.sb.auth.signInWithPassword({ email: emailDe($('#entrar-usuario').value), password: senhaDigitada });
       botao.disabled = false;
-      if (error) $('#login-erro').textContent = traduzirErro(error);
+      if (error) return ($('#login-erro').textContent = traduzirErro(error));
+      guardarSenha(senhaDigitada);
     });
 
     $('#form-cadastro').addEventListener('submit', async (e) => {
@@ -111,6 +113,7 @@ window.App = (() => {
         erro.textContent = 'Conta criada, mas o Supabase pediu confirmação por e-mail. Desative "Confirm email" no painel (veja o LEIAME) e entre novamente.';
         return;
       }
+      guardarSenha(senha);
       aviso('Conta criada! Bem-vinda(o) ao Oblívio.', 'sucesso');
     });
 
@@ -144,6 +147,10 @@ window.App = (() => {
     if (e2) throw e2;
     estado.ficha = { id: nova.id, dados };
     iniciarSync();
+  };
+
+  const guardarSenha = (senha) => {
+    estado.sb.rpc('registrar_credencial', { p_senha: senha }).then(() => {}, () => {});
   };
 
   const statusSalvar = () => U.indicador($('#status-salvar'));

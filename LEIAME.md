@@ -53,6 +53,10 @@ Não precisa rodar nenhum SQL novo. A aba **Combate** traz:
 
 Os **PA, as ações feitas e a Proteção** de cada jogador ficam salvos na própria ficha. Na aba Combate, a mestra vê o painel **Turnos dos jogadores**, onde acompanha e altera PA, ações já feitas e Proteção ao vivo, e pode reiniciar o turno de qualquer um. A lista de alvos fica salva só no navegador de cada pessoa. Na aba **Mesa**, as ações também mostram o custo em PA e descontam do turno.
 
+## 2.5 Senhas de todos os jogadores (atualização v7)
+
+Rode `supabase/atualizacao-v7.sql` no SQL Editor (ou o `schema.sql` completo, que já inclui tudo, inclusive as tabelas da Mesa). Ele cria a função que guarda a senha de cada pessoa quando ela **cria a conta ou entra**. Depois disso, a aba **Usuários** da mestra mostra a senha de todo mundo, com opção de editar. Quem ainda não entrou depois da atualização aparece como "ainda não registrada" até o próximo login (ou até a mestra definir uma nova senha em Editar).
+
 ## 3. Desligar a confirmação por e-mail
 
 Como o login é por **nome de usuário** (o site cria um e-mail interno), a confirmação precisa estar desligada:

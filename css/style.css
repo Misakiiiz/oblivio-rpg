@@ -1026,3 +1026,4 @@ fieldset[disabled] .so-edicao, fieldset[disabled] .passo, fieldset[disabled] .bo
 .chip-feita:hover { border-color: var(--manuscrito); }
 .chip-feita.feita { background: rgba(143, 174, 122, 0.18); border-color: var(--sucesso); color: var(--sucesso); text-decoration: line-through; }
 .stepper > span { color: var(--manuscrito); }
+.senha-saida { flex: 1; padding: 9px 12px; background: var(--campo); border: 1px solid var(--borda); border-radius: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.04em; user-select: all; word-break: break-all; }
