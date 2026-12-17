@@ -42,6 +42,17 @@ Na aba **Mesa**:
 - **Dados:** os dados rolam animados na tela de todos. Rolagens da mestra só aparecem para os outros se ela marcar **Aparecer na mesa**.
 - Atalhos: V mover, R régua, P ping, Esc cancela. Alt+clique faz ping. Roda do mouse ou pinça dá zoom.
 
+## 2.4 Combate e ações (atualização v5)
+
+Não precisa rodar nenhum SQL novo. A aba **Combate** traz:
+- as 11 ações do turno (Acalmar, Acelerar, Ajudar, Analisar, Atacar, Ataque conjunto, Comandar, Distrair, Escapar, Esconder, Esquivar), cada uma com custo em PA, regras e o teste certo já configurado;
+- controle dos **5 PA** do turno, com bloqueio de ação repetida e botão **Novo turno** (restaura PA e Proteção);
+- **Teste de Combate**: você escolhe as regiões a arriscar (regiões cheias ficam bloqueadas), o site rola um d20 por região, reduz a Proteção do alvo, e depois aplica o PE das falhas direto na ficha;
+- **Alvos e Proteção**: acompanhe a Proteção dos inimigos, o efeito Analisado e o dano automático em alvos expostos (arma + Dor);
+- **Forçar teste**: o botão já pergunta em qual região aplicar o PE (2 ou 4).
+
+Os **PA, as ações feitas e a Proteção** de cada jogador ficam salvos na própria ficha. Na aba Combate, a mestra vê o painel **Turnos dos jogadores**, onde acompanha e altera PA, ações já feitas e Proteção ao vivo, e pode reiniciar o turno de qualquer um. A lista de alvos fica salva só no navegador de cada pessoa. Na aba **Mesa**, as ações também mostram o custo em PA e descontam do turno.
+
 ## 3. Desligar a confirmação por e-mail
 
 Como o login é por **nome de usuário** (o site cria um e-mail interno), a confirmação precisa estar desligada:
@@ -138,6 +149,7 @@ js/dados.js         rolagens e histórico
 js/tutorial.js      tutorial de jogador e de mestre
 js/mestre.js        jogadores, campanhas, sessões e ameaças
 js/usuarios.js      gerenciar usuários e senhas
+js/acoes.js         ações, PA e combate
 js/mesa.js          mesa de jogo (mapa, tokens, régua, ações, dados 3D)
 js/sync.js          edição ao vivo entre mestre e jogador
 js/app.js           login, menu e navegação

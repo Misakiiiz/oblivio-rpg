@@ -102,7 +102,7 @@ window.Usuarios = (() => {
                 const senha =
                   x.senha == null
                     ? '<span class="senha-oculta">definida pelo próprio usuário</span>'
-                    : `<span class="senha-celula"><span data-valor>${visiveis.has(p.id) ? esc(x.senha) : '••••••••'}</span><button type="button" class="botao-icone" data-ver="${esc(p.id)}" title="Mostrar ou ocultar" aria-label="Mostrar ou ocultar senha">${visiveis.has(p.id) ? '🙈' : '👁'}</button><button type="button" class="botao-icone" data-copiar="${esc(p.id)}" title="Copiar" aria-label="Copiar senha">⧉</button></span>`;
+                    : `<span class="senha-celula"><span data-valor>${visiveis.has(p.id) ? esc(x.senha) : '••••••••'}</span><button type="button" class="botao-icone" data-ver="${esc(p.id)}" title="Mostrar ou ocultar" aria-label="Mostrar ou ocultar senha">${visiveis.has(p.id) ? '◌' : '◉'}</button><button type="button" class="botao-icone" data-copiar="${esc(p.id)}" title="Copiar" aria-label="Copiar senha">⧉</button></span>`;
                 return `<tr>
                   <td data-rotulo="Nome">${esc(p.nome || '—')}${eu ? ' <small>(você)</small>' : ''}</td>
                   <td data-rotulo="Usuário">${esc(p.usuario)}</td>

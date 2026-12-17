@@ -17,15 +17,17 @@ window.App = (() => {
       { id: 'ficha', nome: 'Ficha', icone: '❦', titulo: 'Ficha da Persona' },
       { id: 'sobre', nome: 'Sobre a Persona', icone: '✒', titulo: 'Sobre a Persona' },
       { id: 'mesa', nome: 'Mesa', icone: '♞', titulo: 'Mesa de Jogo' },
+      { id: 'combate', nome: 'Combate', icone: '⚔︎', titulo: 'Combate e Ações' },
       { id: 'dados', nome: 'Dados', icone: '⚄', titulo: 'Rolagem de Dados' },
       { id: 'tutorial', nome: 'Tutorial', icone: '❧', titulo: 'Tutorial' }
     ],
     mestre: [
       { id: 'jogadores', nome: 'Jogadores', icone: '♜', titulo: 'Jogadores e Personas' },
       { id: 'mesa', nome: 'Mesa', icone: '♞', titulo: 'Mesa de Jogo' },
+      { id: 'combate', nome: 'Combate', icone: '⚔︎', titulo: 'Combate e Ações' },
       { id: 'campanhas', nome: 'Campanhas', icone: '❖', titulo: 'Campanhas' },
       { id: 'sessoes', nome: 'Sessões', icone: '❦', titulo: 'Sessões' },
-      { id: 'ameacas', nome: 'Ameaças', icone: '☠', titulo: 'Ameaças' },
+      { id: 'ameacas', nome: 'Ameaças', icone: '☠︎', titulo: 'Ameaças' },
       { id: 'usuarios', nome: 'Usuários', icone: '♚', titulo: 'Usuários e Senhas' },
       { id: 'dados', nome: 'Dados', icone: '⚄', titulo: 'Rolagem de Dados' },
       { id: 'tutorial', nome: 'Tutorial', icone: '❧', titulo: 'Tutorial de Quem Narra' }
@@ -209,6 +211,7 @@ window.App = (() => {
         ficha: () => estado.sync.tela(Ficha.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
         sobre: () => estado.sync.tela(Sobre.render(conteudo, estado.ficha.dados, { aoMudar: fichaMudou }).aplicar),
         mesa: () => Mesa.render(conteudo),
+        combate: () => Acoes.render(conteudo),
         dados: () => Dados.render(conteudo),
         tutorial: () => Tutorial.render(conteudo, estado.perfil.papel),
         jogadores: () => Mestre.jogadores(conteudo),
@@ -308,6 +311,8 @@ window.App = (() => {
     emailDe,
     aoSair,
     traduzirErro,
-    salvarFicha: () => salvarFicha.agora()
+    salvarFicha: () => salvarFicha.agora(),
+    fichaMudou,
+    aoFichaRemota: (fn) => estado.sync && estado.sync.tela(fn)
   };
 })();

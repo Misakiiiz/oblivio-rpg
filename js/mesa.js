@@ -1,20 +1,9 @@
 window.Mesa = (() => {
   const { esc, $, $$ } = U;
 
-  const ACOES = [
-    { id: 'mover', nome: 'Mover', icone: '👣' },
-    { id: 'atacar', nome: 'Atacar', icone: '⚔️' },
-    { id: 'defender', nome: 'Defender', icone: '🛡️' },
-    { id: 'investigar', nome: 'Investigar', icone: '🔍' },
-    { id: 'interagir', nome: 'Interagir', icone: '✋' },
-    { id: 'item', nome: 'Usar item', icone: '🎒' },
-    { id: 'conversar', nome: 'Conversar', icone: '💬' },
-    { id: 'ajudar', nome: 'Ajudar', icone: '🤝' },
-    { id: 'esconder', nome: 'Esconder-se', icone: '🌫️' },
-    { id: 'preparar', nome: 'Preparar', icone: '⏳' },
-    { id: 'fugir', nome: 'Fugir', icone: '🏃' },
-    { id: 'outra', nome: 'Outra', icone: '✎' }
-  ];
+  const ACOES = Regras.acoes
+    .map((a) => ({ id: a.id, nome: a.nome, icone: a.icone, pa: a.pa }))
+    .concat([{ id: 'outra', nome: 'Outra', icone: '✎', pa: 0 }]);
 
   const TAMANHOS = [
     { v: 0.5, n: 'Pequeno (½ casa)' },
@@ -151,7 +140,7 @@ window.Mesa = (() => {
           <div class="mesa-vinheta"></div>
           <div class="mesa-barra" id="m-barra" role="toolbar" aria-label="Ferramentas da mesa">
             <button type="button" class="ferr ativo" data-ferr="mover" title="Mover (V)"><span>✥</span><small>Mover</small></button>
-            <button type="button" class="ferr" data-ferr="regua" title="Régua de distância (R)"><span>📏</span><small>Régua</small></button>
+            <button type="button" class="ferr" data-ferr="regua" title="Régua de distância (R)"><span>⟷</span><small>Régua</small></button>
             <button type="button" class="ferr" data-ferr="ping" title="Chamar atenção (P ou Alt+clique)"><span>◎</span><small>Ping</small></button>
             <i class="sep"></i>
             <button type="button" class="ferr" data-acao="mais" title="Aproximar"><span>＋</span></button>
@@ -160,7 +149,7 @@ window.Mesa = (() => {
             <i class="sep"></i>
             <button type="button" class="ferr" data-acao="grade" title="Mostrar/ocultar grade"><span>▦</span></button>
             <button type="button" class="ferr" data-acao="encaixe" title="Encaixar na grade"><span>⌗</span></button>
-            <button type="button" class="ferr" data-acao="som" title="Som dos dados"><span id="m-som">🔊</span></button>
+            <button type="button" class="ferr" data-acao="som" title="Som dos dados"><span id="m-som">♪</span></button>
           </div>
           <div class="mesa-dica" id="m-dica"></div>
           <div class="mesa-dados3d" id="m-dados" aria-live="polite"></div>
@@ -564,10 +553,10 @@ window.Mesa = (() => {
         try {
           localStorage.setItem('oblivio-mesa-mudo', mudo ? '1' : '0');
         } catch (err) {}
-        $('#m-som', container).textContent = mudo ? '🔇' : '🔊';
+        $('#m-som', container).textContent = mudo ? '⊘' : '♪';
       }
     });
-    $('#m-som', container).textContent = mudo ? '🔇' : '🔊';
+    $('#m-som', container).textContent = mudo ? '⊘' : '♪';
 
     $('#m-gaveta', container).addEventListener('click', () => raiz.classList.toggle('gaveta-aberta'));
 
@@ -754,11 +743,11 @@ window.Mesa = (() => {
     let abaAtual = 'acoes';
     const definicaoAbas = () => {
       const a = [
-        { id: 'acoes', nome: 'Ações', icone: '⚔' },
+        { id: 'acoes', nome: 'Ações', icone: '⚔︎' },
         { id: 'dados', nome: 'Dados', icone: '⚄' },
         { id: 'pers', nome: mestre ? 'Tokens' : 'Personagens', icone: '♞' }
       ];
-      if (mestre) a.push({ id: 'cenario', nome: 'Cenário', icone: '🗺' });
+      if (mestre) a.push({ id: 'cenario', nome: 'Cenário', icone: '◈' });
       return a;
     };
 
@@ -793,8 +782,9 @@ window.Mesa = (() => {
       const s = sec('acoes');
       s.innerHTML = `
         <div class="bloco">
+          ${mestre ? '' : '<div class="pa-linha" id="ac-pa"></div>'}
           <label class="campo"><span>Quem age</span><select id="ac-quem"></select></label>
-          <div class="acoes-grade" id="ac-grade">${ACOES.map((a) => `<button type="button" class="acao-chip" data-ac="${a.id}"><b>${a.icone}</b><span>${a.nome}</span></button>`).join('')}</div>
+          <div class="acoes-grade" id="ac-grade">${ACOES.map((a) => `<button type="button" class="acao-chip" data-ac="${a.id}"><b>${a.icone}</b><span>${a.nome}</span>${a.pa ? `<small>${a.pa} PA</small>` : ''}</button>`).join('')}</div>
           <div class="grade-campos">
             <label class="campo"><span>Alvo (opcional)</span><select id="ac-alvo"></select></label>
             <label class="campo"><span>Detalhe (opcional)</span><input type="text" id="ac-nota" maxlength="80" placeholder="Ex.: corre até a porta"></label>
@@ -822,6 +812,15 @@ window.Mesa = (() => {
       $('#ac-rodada', s)?.addEventListener('click', novaRodada);
       atualizarAcoes();
       atualizarFeed();
+      desenharPA();
+    }
+
+    function desenharPA() {
+      const box = $('#ac-pa', corpo);
+      if (!box) return;
+      const t = Acoes.estadoTurno();
+      box.innerHTML = `<div class="pa-pips">${Array.from({ length: Regras.PA_POR_TURNO }, (_, i) => `<i class="${i < t.pa ? 'cheio' : ''}"></i>`).join('')}</div><b>${t.pa}/${Regras.PA_POR_TURNO} PA</b><button type="button" class="botao botao-fantasma pequeno" id="ac-novo-turno">↻ Novo turno</button>`;
+      $('#ac-novo-turno', box).addEventListener('click', () => Acoes.novoTurno());
     }
 
     function atualizarAcoes() {
@@ -844,6 +843,10 @@ window.Mesa = (() => {
       if (!t) return U.aviso(mestre ? 'Adicione ou selecione um token primeiro.' : 'Adicione o seu personagem na aba Personagens primeiro.');
       if (!acaoSel) return U.aviso('Escolha uma ação.');
       const a = ACOES.find((x) => x.id === acaoSel);
+      if (a.pa) {
+        const g = Acoes.tentar(a.id, a.pa);
+        if (!g.ok) return U.aviso(g.msg, 'erro');
+      }
       const nota = $('#ac-nota', s).value.trim();
       const alvo = $('#ac-alvo', s).value;
       const acao = { id: a.id, nome: a.id === 'outra' && nota ? nota : a.nome, icone: a.icone, alvo, nota: a.id === 'outra' ? '' : nota, em: Date.now() };
@@ -995,7 +998,7 @@ window.Mesa = (() => {
                 <span class="mini-acoes">
                   <button type="button" class="botao-icone" data-pe="ver" title="Centralizar no mapa">◎</button>
                   ${meu ? '<button type="button" class="botao-icone" data-pe="editar" title="Editar">✎</button>' : ''}
-                  ${mestre ? `<button type="button" class="botao-icone" data-pe="ocultar" title="${t.escondido ? 'Revelar' : 'Ocultar dos jogadores'}">${t.escondido ? '👁' : '⊘'}</button>` : ''}
+                  ${mestre ? `<button type="button" class="botao-icone" data-pe="ocultar" title="${t.escondido ? 'Revelar' : 'Ocultar dos jogadores'}">${t.escondido ? '◉' : '⊘'}</button>` : ''}
                   ${meu ? '<button type="button" class="botao-icone perigo" data-pe="apagar" title="Remover">✕</button>' : ''}
                 </span></li>`;
             })
@@ -1474,7 +1477,10 @@ window.Mesa = (() => {
         .subscribe();
     };
 
+    const pararPA = Acoes.ouvir(desenharPA);
+    if (!mestre) App.aoFichaRemota(() => Acoes.notificar());
     App.aoSair(() => {
+      pararPA();
       encerrado = true;
       window.removeEventListener('resize', ajustarAltura);
       document.removeEventListener('keydown', teclas);

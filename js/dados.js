@@ -85,6 +85,7 @@ window.Dados = (() => {
         $('[data-forcar]', corpo)?.addEventListener('click', () => {
           r = forcar(r);
           salvarConhecimento(r);
+          if (window.Acoes) Acoes.pedirPE(r.custoPE, 'Teste forçado');
           desenhar();
         });
         $('[data-de-novo]', corpo).addEventListener('click', () => {
@@ -211,7 +212,7 @@ window.Dados = (() => {
               <label class="campo"><span>Bônus por dado</span><input type="number" id="cb-bonus" value="0"></label>
               ${mestre ? '<label class="campo check"><input type="checkbox" id="cb-ameaca" checked><span>Quem ataca é uma Ameaça (não sofre PE)</span></label>' : ''}
             </div>
-            <button type="button" class="botao botao-rolar" id="cb-rolar">⚔ Rolar ataque</button>
+            <button type="button" class="botao botao-rolar" id="cb-rolar">⚔︎ Rolar ataque</button>
           </section>
 
           <section class="painel">
@@ -268,6 +269,7 @@ window.Dados = (() => {
       $('#tc-forcar', container)?.addEventListener('click', () => {
         ultimoTeste = forcar(ultimoTeste);
         salvarConhecimento(ultimoTeste);
+        if (window.Acoes) Acoes.pedirPE(ultimoTeste.custoPE, 'Teste forçado');
         desenharTeste();
       });
     };
@@ -358,5 +360,5 @@ window.Dados = (() => {
     });
   };
 
-  return { render, testeConhecimento, rolarExpressao, d, registrar, nomeAutor, aparecer: () => aparecer, definirAparecer: (v) => (aparecer = !!v) };
+  return { rolarConhecimento, salvarConhecimento, cartaoConhecimento, forcar, classeResultado, render, testeConhecimento, rolarExpressao, d, registrar, nomeAutor, aparecer: () => aparecer, definirAparecer: (v) => (aparecer = !!v) };
 })();

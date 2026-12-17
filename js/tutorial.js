@@ -21,6 +21,7 @@ window.Tutorial = (() => {
         <ol class="passos">
           <li><b>Ficha</b> — preencha sua Persona. Tudo é salvo sozinho alguns instantes depois de você digitar (veja o aviso "Tudo salvo" no topo).</li>
           <li><b>Sobre a Persona</b> — envie um retrato, escreva a backstory e registre coisas importantes e relações.</li>
+          <li><b>Combate</b> — escolha uma ação do turno (com PA, custo e regras), faça testes de combate escolhendo as regiões arriscadas, acompanhe a Proteção dos alvos e aplique o PE direto na sua ficha.</li>
           <li><b>Mesa</b> — o tabuleiro da sessão. Adicione seu personagem com uma imagem, arraste-o pelo mapa, meça distâncias com a <b>Régua</b>, declare a <b>ação</b> do seu turno (ela aparece sobre o seu token para todos) e role dados que giram na tela.</li>
           <li><b>Dados</b> — faça testes de Conhecimento e de Combate ou rolagens livres. Todas as rolagens aparecem no <b>Histórico da Mesa</b>, em tempo real, para todo mundo.</li>
           <li>Na Ficha, cada Conhecimento tem um botão <b>Rolar</b>: ele já soma o +2 de especialização e o bônus.</li>
@@ -107,6 +108,41 @@ window.Tutorial = (() => {
       titulo: 'Mazelas',
       html: `<div class="cartoes-tutorial">${R.mazelas.map((m) => `<div class="cartao-tutorial"><h4>${esc(m.nome)}</h4><p>${esc(m.efeito)}</p></div>`).join('')}</div>`
     }
+,    {
+      titulo: 'Testes, combate e ações',
+      html: `
+        <h4>Testes de Conhecimento</h4>
+        <ul>
+          <li>São sempre feitos com <b>1d20</b>. Se o Conhecimento for <b>especializado</b>, soma-se <b>+2</b>.</li>
+          <li>Todo teste pode ser <b>forçado</b>: adicione <b>1d4</b> ao resultado. Forçar custa Estresse: <b>2 PE</b> para Conhecimentos especializados e <b>4 PE</b> para os não especializados. No site, o botão <i>Forçar teste</i> já pergunta em qual região aplicar o PE.</li>
+        </ul>
+        <h4>Testes de Combate</h4>
+        <ul>
+          <li>A quantidade de d20 é igual à quantidade de <b>regiões arriscadas</b> (mínimo 1).</li>
+          <li>Cada <b>sucesso regular</b> reduz a Proteção do adversário em 1 e cada <b>sucesso extremo</b> em 2.</li>
+          <li>Cada <b>fracasso</b> causa Estresse na persona igual ao nível do fracasso: falha regular = 1 PE, falha extrema = 2 PE.</li>
+          <li>Se uma região alcança o máximo de PE, ela <b>não pode mais ser arriscada</b>.</li>
+        </ul>
+        <h4>Proteção</h4>
+        <ul>
+          <li>Ao ser reduzida, a Proteção permanece assim até o próximo turno do indivíduo, quando volta ao valor total.</li>
+          <li>Com a Proteção em 0, o ser fica <b>exposto</b> e pode ser ferido. Não é preciso testar para atingir seres expostos: o dano é rolado automaticamente.</li>
+          <li>Todo dano é o <b>valor da arma somado ao Aspecto Dor</b> de quem ataca.</li>
+        </ul>
+        <ol class="passos">
+          <li>Escolha quantas regiões arriscar.</li>
+          <li>Role uma quantia de d20s igual a essa quantia.</li>
+          <li>Reduza a Proteção inimiga (1 para sucessos e 2 para extremos).</li>
+          <li>A persona recebe PE a cada falha.</li>
+          <li>Proteção zerada: role o dano.</li>
+          <li>A Proteção se recupera totalmente no começo do turno do indivíduo.</li>
+        </ol>
+        <h4>Ações do turno (${R.PA_POR_TURNO} PA)</h4>
+        <p>Cada jogador tem <b>${R.PA_POR_TURNO} PA</b> para usar no seu turno e <b>nenhuma ação pode ser feita 2 vezes no mesmo turno</b>. Na aba <b>Combate</b> você escolhe a ação, o site desconta os PA e já abre a rolagem certa.</p>
+        <div class="cartoes-tutorial">${R.acoes
+          .map((a) => `<div class="cartao-tutorial"><h4>${a.icone} ${esc(a.nome)} <small>(${a.id === 'escapar' ? '2 a 5' : a.id === 'conjunto' ? '2 ou 4' : a.pa} PA)</small></h4><p>${esc(a.desc)}</p></div>`)
+          .join('')}</div>`
+    }
   ];
 
   const mestre = [
@@ -116,6 +152,7 @@ window.Tutorial = (() => {
       html: `
         <ol class="passos">
           <li><b>Jogadores</b> — lista todas as Personas com retrato, papel e Estresse. Clique em uma para abrir a ficha e a história completas e <b>editar ao vivo</b>: o que você mudar aparece na hora na tela do jogador, e o que ele mudar aparece para você.</li>
+          <li><b>Combate</b> — as ações e testes de combate para as Ameaças, com painel de Proteção dos alvos (dá para importar suas Ameaças), dano automático em alvos expostos e efeito Analisado.</li>
           <li><b>Mesa</b> — monte cenas com imagem de fundo e grade, adicione tokens (jogadores, ameaças, NPCs, ocultos ou visíveis), escolha qual cena os jogadores veem em <b>Cenário → Mostrar aos jogadores</b>, e role dados animados.</li>
           <li><b>Campanhas</b> — crie uma pasta por campanha e arraste os jogadores para dentro dela. Também dá para ligar cada sessão a uma campanha.</li>
           <li><b>Usuários</b> — veja todas as contas, crie novas, edite nome, usuário, papel e senha, ou exclua. Mostra as senhas que você definiu.</li>

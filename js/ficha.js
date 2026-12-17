@@ -11,6 +11,7 @@ window.Ficha = (() => {
     atributos: { carne: 0, forca: 0, prontidao: 0, determinacao: 0, mente: 0 },
     aspectosBonus: { coragem: 0, dor: 0, folego: 0, protecao: 0, velocidade: 0 },
     coragemAtual: 0,
+    combate: { pa: 5, usadas: [], prot: -1, ajuda: 0 },
     limiteBase: 'carne',
     limiteExtra: 0,
     regioes: Object.fromEntries(R.regioes.map((r) => [r.id, { ativa: true, max: 0, pe: 0 }])),

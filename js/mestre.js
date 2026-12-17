@@ -519,7 +519,7 @@ window.Mestre = (() => {
           <span class="pasta-icone" aria-hidden="true">❖</span>
           <input type="text" class="pasta-nome" data-nome="${esc(c.id)}" value="${esc(c.dados.nome)}" placeholder="Nome da campanha" aria-label="Nome da campanha">
           <span class="selo">${membros.length} jogador${membros.length === 1 ? '' : 'es'}</span>
-          <button type="button" class="botao-icone perigo" data-excluir="${esc(c.id)}" title="Excluir campanha" aria-label="Excluir campanha">🗑</button>
+          <button type="button" class="botao-icone perigo" data-excluir="${esc(c.id)}" title="Excluir campanha" aria-label="Excluir campanha">⌫</button>
         </header>
         <textarea class="pasta-desc" data-desc="${esc(c.id)}" rows="2" placeholder="Descrição ou anotações da campanha" aria-label="Descrição">${esc(c.dados.descricao)}</textarea>
         <div class="pasta-corpo" data-destino="${esc(c.id)}">
@@ -795,7 +795,7 @@ window.Mestre = (() => {
                 <div class="regioes-pontos" data-regioes-pontos></div>
               </div>
               <button type="button" class="botao botao-fantasma pequeno" data-zerar>Zerar PE</button>
-              <button type="button" class="botao botao-rolar pequeno" data-atacar>⚔ Atacar com todas as regiões</button>
+              <button type="button" class="botao botao-rolar pequeno" data-atacar>⚔︎ Atacar com todas as regiões</button>
             </div>
           </section>
 

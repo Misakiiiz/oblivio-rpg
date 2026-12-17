@@ -135,6 +135,23 @@ window.Regras = (() => {
     return { id: 'falha-regular', nome: 'Falha Regular', sucesso: false, nivel: 1 };
   };
 
+
+  const PA_POR_TURNO = 5;
+
+  const acoes = [
+    { id: 'acalmar', nome: 'Acalmar', icone: '☾', pa: 4, resumo: 'Remove a mazela “pavor” de uma persona.', desc: 'Remove a mazela “pavor” de uma persona. Se o próprio afetado estiver realizando a ação, realiza-se um teste de Emocional. Se outra persona estiver fazendo essa ação, realiza-se um teste de Social.', teste: { tipo: 'conhecimento', variantes: [{ id: 'si', nome: 'Em si mesma (Emocional)', conh: 'emocional' }, { id: 'outra', nome: 'Em outra persona (Social)', conh: 'social' }] } },
+    { id: 'acelerar', nome: 'Acelerar', icone: '»', pa: 4, resumo: 'Dobra sua velocidade até o fim do próximo turno.', desc: 'A persona corre o máximo que conseguir, dobrando sua velocidade até o final do seu próximo turno.', teste: null },
+    { id: 'ajudar', nome: 'Ajudar', icone: '✚', pa: 1, foraTurno: true, resumo: '+1 em qualquer teste de outra persona.', desc: 'A persona ajuda outra, concedendo um bônus de +1 na rolagem de qualquer teste. Pode ser realizada por mais de um jogador e pode ser feita fora do turno.', teste: null },
+    { id: 'analisar', nome: 'Analisar', icone: '⌕', pa: 2, resumo: 'Teste de Duelo; sucesso deixa o alvo “Analisado”.', desc: 'A persona analisa um alvo realizando um teste de Duelo. Se tiver sucesso, o inimigo ganha o efeito “Analisado”, que garante ao atacante a chance de transformar 1 falha regular em 1 sucesso regular.', teste: { tipo: 'conhecimento', conh: 'duelo' }, efeito: 'analisado' },
+    { id: 'atacar', nome: 'Atacar', icone: '⚔︎', pa: 2, resumo: 'Realiza um teste de combate.', desc: 'Realiza um teste de combate: role um d20 por região arriscada e reduza a Proteção do alvo.', teste: { tipo: 'combate' } },
+    { id: 'conjunto', nome: 'Ataque conjunto', icone: '✠', pa: 2, resumo: 'Todas as personas unem forças num único ataque.', desc: 'Todas as personas se unem para realizar um único ataque. No turno de cada uma delas na mesma rodada, gastam 2 PA para preparar essa ação. Na rodada seguinte, qualquer uma das personas que tenha preparado essa ação pode gastar 4 PA para realizá-la. O ataque recebe um bônus de +1 para cada persona envolvida e, caso reduza a Proteção do inimigo a 0, a Dor de todas as personas envolvidas é somada ao dano original.', opcoes: [{ id: 'preparar', nome: 'Preparar (2 PA)', pa: 2, teste: null }, { id: 'realizar', nome: 'Realizar (4 PA)', pa: 4, teste: { tipo: 'combate' } }] },
+    { id: 'comandar', nome: 'Comandar', icone: '⚑', pa: 1, resumo: 'Manda a companhia realizar um teste de até 2 PA.', desc: 'A persona comanda sua companhia a realizar um teste com custo original de até 2 PA, mediante coesão narrativa. Só pode ser realizada por Quem Comanda.', restrito: 'Só pode ser realizada por Quem Comanda.', teste: null },
+    { id: 'distrair', nome: 'Distrair', icone: '✦', pa: 2, resumo: 'Teste de Social; chama a atenção de um alvo por 1 turno.', desc: 'A persona tenta distrair um alvo, chamando sua atenção de algum modo. Isso ocorre por meio de um teste de Social. Se passar, testes realizados contra você são feitos com dificuldade reduzida, mas contra outras personas são feitos com dificuldade aumentada. Dura 1 turno.', teste: { tipo: 'conhecimento', conh: 'social' } },
+    { id: 'escapar', nome: 'Escapar', icone: '↯', pa: 2, resumo: 'Teste complexo para fugir do conflito (2 a 5 PA).', desc: 'A persona tenta fugir de um conflito realizando um teste complexo. Pode gastar 5 PA em vez de 2 para realizar o teste e dobrar a quantidade de sucessos obtidos. Testes complexos são uma série de testes de Conhecimento que precisam acumular uma quantia de sucessos determinada por Quem Narra.', opcoes: [{ id: 'normal', nome: 'Normal (2 PA)', pa: 2 }, { id: 'dobro', nome: 'Dobrar sucessos (5 PA)', pa: 5 }], teste: { tipo: 'complexo' } },
+    { id: 'esconder', nome: 'Esconder', icone: '◌', pa: 2, resumo: 'Teste de Engenhosidade; fica fora de alcance por 1 turno.', desc: 'A persona se esconde realizando um teste de Engenhosidade. Enquanto estiver escondida, não pode ser alvo de ataques ou habilidades. Dura 1 turno. Para perceber um ser escondido, realiza-se um teste de Rastro.', teste: { tipo: 'conhecimento', conh: 'engenhosidade' } },
+    { id: 'esquivar', nome: 'Esquivar', icone: '↺', pa: 2, foraTurno: true, resumo: 'Teste de Reflexos; sucesso evita o dano. Vale fora de turno.', desc: 'A persona se esquiva de um ataque iminente, realizando um teste de Reflexos. Se tiver sucesso, evita o dano. Pode ser usada fora de turno.', teste: { tipo: 'conhecimento', conh: 'reflexos' } }
+  ];
+
   const calcularAmeaca = (d) => {
     const nivel = Math.min(6, Math.max(1, Number(d.nivel) || 1));
     const base = d.limiteBase === 'determinacao' ? Number(d.atributos?.determinacao) || 0 : Number(d.atributos?.carne) || 0;
@@ -150,5 +167,5 @@ window.Regras = (() => {
     return { nivel, lme, maxRegioes, regioesTotal, maxIntrinsecas, intrinsecas, limiar, maxHabilidades, pe, perdidas, restantes: regioesTotal - perdidas, derrotada: pe >= lme };
   };
 
-  return { atributos, aspectos, conhecimentos, papeis, motivacoes, regioes, mazelas, arquetipos, tamanhos, danoMedio, dificuldadesMissao, tiposCena, dificuldades, metade, aspectoBase, papel, classificar, calcularAmeaca };
+  return { atributos, aspectos, conhecimentos, papeis, motivacoes, regioes, mazelas, arquetipos, tamanhos, danoMedio, dificuldadesMissao, tiposCena, dificuldades, metade, aspectoBase, papel, classificar, calcularAmeaca, acoes, PA_POR_TURNO };
 })();
